@@ -1,5 +1,6 @@
 
 from pathlib import Path
+import json
 
 from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -58,15 +59,26 @@ chunks = text_splitter.split_documents(documents)
 
 
 # --------------------------------------------------
-# 5. Affichage des résultats
+# 8. Sauvegarde des chunks
 # --------------------------------------------------
 
-print(f"\nNombre total de chunks : {len(chunks)}")
+OUTPUT_FOLDER = Path("output")
 
-for i, chunk in enumerate(chunks[:5]):
+OUTPUT_FOLDER.mkdir(exist_ok=True)
 
-    print(f"\n--- CHUNK {i + 1} ---")
+OUTPUT_FILE = OUTPUT_FOLDER / "chunks_recursive.jsonl"
 
-    print("Source :", chunk.metadata.get("source"))
-    print("Page :", chunk.metadata.get("page"))
-    print("Contenu :", chunk.page_content[:300])
+with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+
+    for chunk in chunks:
+
+        data = {
+            "page_content": chunk.page_content,
+            "metadata": chunk.metadata
+        }
+
+        f.write(
+            json.dumps(data, ensure_ascii=False) + "\n"
+        )
+
+print(f"{len(chunks)} chunks sauvegardés dans {OUTPUT_FILE}")
